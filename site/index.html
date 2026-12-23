@@ -117,34 +117,64 @@
     .center { text-align: center; }
     .center .sub { margin: 0 auto; }
 
-    /* Principais: 6 cartões; o resto em lista compacta (uma coisa por vez, sem parede de cartões). */
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; text-align: left; }
-    .feature { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 24px; }
-    .ico {
-      width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 14px;
-      color: var(--c); background: color-mix(in srgb, var(--c) calc(var(--tint) * 100%), transparent);
-    }
-    .feature h3 { margin: 0 0 6px; font-size: 19px; font-weight: 800; }
-    .feature p { margin: 0; color: var(--muted); font-size: 16px; }
-    .more { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 32px auto 0; max-width: 860px; padding: 0; list-style: none; }
-    .more li {
-      display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px;
-      background: var(--card); border: 1px solid var(--border); font-weight: 700; font-size: 15px;
-    }
-    .more .ms { font-size: 20px; color: var(--accent); }
-    .soon { font-size: 11px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; background: var(--warning-soft);
-            color: var(--on-warning-soft); padding: 2px 8px; border-radius: 8px; }
+    /* Sequência presa na rolagem: sem JS (ou no celular) cada capítulo leva a própria tela. */
+    .story { padding-bottom: 0; }
+    .story-head { margin-bottom: 48px; }
+    .chapter { background: var(--bg-chapter); color: #fff; display: grid; gap: 28px; justify-items: center; text-align: center; padding: 56px 16px; }
+    .chapter h3 { margin: 0 0 12px; font-size: clamp(30px, 4.6vw, 56px); line-height: 1.05; font-weight: 900; letter-spacing: -.02em; }
+    .chapter p { margin: 0; font-size: 18px; font-weight: 600; opacity: .88; max-width: 440px; }
+    .chapter .phone { width: 240px; }
+    .pinned .story-body { display: grid; grid-template-columns: 1fr 1fr; background: #0c5c4e; transition: background-color .5s ease-out; }
+    .pinned .chapter { background: none; min-height: 100vh; min-height: 100svh; align-content: center; justify-items: start; text-align: left;
+                       padding: 0 24px 0 max(24px, calc(50vw - 534px)); }
+    .pinned .chapter .phone { display: none; }
+    .pinned .chapter-text { opacity: .25; transform: translateY(24px); transition: opacity .4s ease-out, transform .4s ease-out; }
+    .pinned .chapter.on .chapter-text { opacity: 1; transform: none; }
+    .pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; place-items: center; perspective: 1400px; }
+    .pin .phone { width: min(320px, 40svh); transition: transform .7s cubic-bezier(.16, 1, .3, 1); }
+    .pin .screen { position: relative; }
+    .pin .screen img { position: absolute; inset: 0; clip-path: inset(100% 0 0 0); transition: clip-path .6s cubic-bezier(.16, 1, .3, 1); }
+    .pin .screen img.on { clip-path: inset(0); }
 
-    /* Telas */
-    .shots { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 8px 4px 24px; margin-top: 36px; }
-    .shot { flex: 0 0 230px; margin: 0; scroll-snap-align: center; text-align: center; }
-    .shot .phone { width: 230px; padding: 8px; border-radius: 34px; box-shadow: 0 18px 40px rgba(11,43,46,.18); }
-    .shot .screen { border-radius: 27px; }
-    .shot p { margin: 14px 0 0; font-weight: 800; }
-    .shot small { display: block; color: var(--muted); font-weight: 600; font-size: 15px; }
-    /* Centraliza sem cortar a 1ª tela (justify-content: center corta o que transborda à esquerda). */
-    .shot:first-child { margin-left: auto; } .shot:last-child { margin-right: auto; }
-    @media (min-width: 1100px) { .shot { flex-basis: 196px; } .shot .phone { width: 196px; } }
+    .marquee { overflow: hidden; padding: 32px 0; }
+    .more { display: flex; width: max-content; gap: 48px; padding: 0 48px 0 0; margin: 0; list-style: none; }
+    .marquee.run { display: flex; }
+    .marquee.run .more { flex: none; animation: marquee 40s linear infinite; }
+    .marquee:not(.run) .more { width: auto; flex-wrap: wrap; justify-content: center; gap: 16px 32px; padding: 0 16px; }
+    .more li { display: inline-flex; align-items: center; gap: 10px; font-weight: 900; font-size: clamp(20px, 3vw, 34px); white-space: nowrap; }
+    .more .ms { font-size: 1em; color: var(--accent); }
+    .soon { font-size: 13px; font-weight: 800; background: var(--warning-soft); color: var(--on-warning-soft); padding: 2px 8px; border-radius: 8px; }
+    @keyframes marquee { to { transform: translateX(-100%); } }
+
+    /* Celular 3D: cobre a moldura em CSS quando carrega; a imagem continua para leitores de tela. */
+    canvas.phone3d { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 30px 34px rgba(0,0,0,.45)); }
+    .mock.has-3d, .chapter .phone.has-3d { background: none; box-shadow: none; position: relative; aspect-ratio: 1 / 2; padding: 0; }
+    .has-3d > .phone, .has-3d > .screen { opacity: 0; }
+    .mock { position: relative; }
+    .mock.has-3d { width: min(340px, 100%); margin: 0 auto; }
+    .mock.has-3d > .phone { position: absolute; inset: 0; margin: auto; }
+    .chapter .phone.has-3d { width: 280px; }
+    .pin > canvas.phone3d { inset: 7% 0; height: 86%; }
+
+    /* Capa em 3D */
+    .giant { margin: 0; font-weight: 900; font-size: 18.5vw; line-height: .8; letter-spacing: -.05em; white-space: nowrap; text-align: center;
+             user-select: none; pointer-events: none; }
+    .hero .giant { position: absolute; left: 0; right: 0; bottom: 0; color: rgba(197, 240, 74, .12); transform: translateX(calc(var(--scroll, 0) * -.25px)); }
+    .foot { color: var(--accent); margin-top: 40px; transform: translateY(12%); }
+    footer { overflow: hidden; padding-bottom: 0; }
+    .stage { position: relative; perspective: 1200px; }
+    .stage .phone { transform: rotateY(var(--ry, -16deg)) rotateX(var(--rx, 6deg)); transition: transform .25s ease-out; }
+    .coin { position: absolute; width: 72px; z-index: 2; animation: float 5s ease-in-out infinite alternate;
+            translate: 0 calc(var(--scroll, 0) * var(--speed) * -1px); filter: drop-shadow(0 16px 20px rgba(0,0,0,.35)); }
+    .c1 { left: -6%; top: 14%; --speed: .5; }
+    .c2 { right: -2%; top: -4%; width: 48px; --speed: .9; animation-delay: -2s; }
+    .c3 { left: 6%; bottom: 8%; width: 40px; --speed: .25; animation-delay: -3.5s; }
+    @keyframes float { from { transform: rotateY(-35deg) rotate(-8deg); } to { transform: translateY(-18px) rotateY(35deg) rotate(8deg); } }
+    h1 .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+    h1 .w > span { display: inline-block; animation: rise .9s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--i) * 90ms); }
+    @keyframes rise { from { transform: translateY(110%) rotate(6deg); } }
+    .rise { transition: clip-path .8s cubic-bezier(.16, 1, .3, 1), transform .8s cubic-bezier(.16, 1, .3, 1); }
+    .js .rise:not(.in) { clip-path: inset(0 0 100% 0); transform: translateY(32px); }
 
     /* Passos */
     .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; counter-reset: s; text-align: left; }
@@ -190,23 +220,25 @@
     footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
     footer a { color: var(--muted); }
 
-    /* Entrada suave das seções (só quem não pediu menos movimento) */
-    .reveal { opacity: 0; transform: translateY(16px); transition: opacity .45s ease-out, transform .45s ease-out; }
-    .reveal.in { opacity: 1; transform: none; }
+    /* Entrada suave (só com JS; sem ele tudo já aparece) */
+    .reveal { transition: opacity .6s ease-out, transform .6s cubic-bezier(.16, 1, .3, 1); }
+    .js .reveal:not(.in) { opacity: 0; transform: translateY(32px); }
     @media (prefers-reduced-motion: reduce) {
-      .final img { animation: none; } html { scroll-behavior: auto; }
-      .reveal { opacity: 1; transform: none; transition: none; }
+      html { scroll-behavior: auto; }
+      .final img, .coin, h1 .w > span { animation: none; }
+      .reveal, .rise { transition: none; }
+      .stage .phone { transform: none; }
       .btn, .btn:hover, .btn:active { transform: none; }
     }
 
     @media (max-width: 900px) {
       .hero { padding: 104px 0 72px; }
       .hero .wrap { grid-template-columns: 1fr; gap: 56px; }
-      .grid { grid-template-columns: 1fr 1fr; }
       .bubble { right: -8px; }
+      .coin { display: none; }
     }
     @media (max-width: 620px) {
-      .grid, .steps { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr; }
       .privacy { grid-template-columns: 1fr; text-align: center; }
       .privacy .pig { margin: 0 auto; width: 128px; }
       .checks { text-align: left; }
@@ -228,11 +260,11 @@
 
 <main>
   <div class="hero">
+    <p class="giant" aria-hidden="true">economizze</p>
     <div class="wrap">
       <div>
-        <span class="pill"><span class="ms" aria-hidden="true" style="font-size:18px">storefront</span>Pessoa física e MEI no mesmo app</span>
-        <h1>Dinheiro em ordem, sem peso.</h1>
-        <p class="lead">Anote um gasto em 3 toques, veja num olhar se o mês está no ritmo e receba dicas curtas de uma IA que entende o seu mês. Sem planilha, sem bronca.</p>
+        <h1><span class="w"><span style="--i:0">Dinheiro</span></span> <span class="w"><span style="--i:1">em</span></span> <span class="w"><span style="--i:2">ordem,</span></span> <span class="w"><span style="--i:3">sem</span></span> <span class="w"><span style="--i:4">peso.</span></span></h1>
+        <p class="lead">Anote um gasto em 3 toques, veja num olhar se o mês está no ritmo e receba dicas curtas de uma IA que entende o seu mês. Sem planilha, sem bronca. Pessoa física e MEI no mesmo app.</p>
         <div class="ctas">
           <a class="btn btn-lima js-download" href="/download/economizze.apk" download>
             <span class="ms" aria-hidden="true">download</span>
@@ -243,11 +275,16 @@
         <div class="download-meta js-meta">Instalação direta do arquivo (APK) · sem anúncios</div>
       </div>
 
-      <div style="position:relative">
-        <div class="phone">
-          <div class="screen">
-            <img src="img/telas/inicio.webp" width="540" height="1169"
-                 alt="Início do app: saldo nas contas, ritmo do mês, alerta de orçamento e contas">
+      <div class="stage">
+        <img class="coin c1" src="img/simbolo.svg" alt="">
+        <img class="coin c2" src="img/simbolo.svg" alt="">
+        <img class="coin c3" src="img/simbolo.svg" alt="">
+        <div class="mock">
+          <div class="phone">
+            <div class="screen">
+              <img src="img/telas/inicio.webp" width="540" height="1169"
+                   alt="Início do app: saldo nas contas, ritmo do mês, alerta de orçamento e contas">
+            </div>
           </div>
         </div>
         <div class="bubble">
@@ -258,44 +295,45 @@
     </div>
   </div>
 
-  <section>
-    <div class="wrap center">
-      <div class="kicker reveal">Tudo em um lugar</div>
-      <h2 class="reveal">Feito para quem quer economizar sem planilha</h2>
+  <section class="story" aria-labelledby="por-dentro">
+    <div class="wrap center story-head">
+      <h2 class="rise" id="por-dentro">Feito para quem quer economizar sem planilha</h2>
       <p class="sub reveal">O Economizze faz as contas e mostra uma coisa por vez. Você só acompanha.</p>
-      <div class="grid">
-        <div class="feature reveal">
-          <div class="ico" style="--c:var(--c-oliva)"><span class="ms" aria-hidden="true">bolt</span></div>
-          <h3>Lance em 3 toques</h3>
-          <p>Valor no teclado do app, categoria sugerida pela descrição e salvar. Errou? Toque em Desfazer.</p>
-        </div>
-        <div class="feature reveal">
-          <div class="ico" style="--c:var(--c-turquesa)"><span class="ms" aria-hidden="true">monitoring</span></div>
-          <h3>O ritmo do mês num olhar</h3>
-          <p>Seu gasto acumulado contra o ritmo ideal para guardar 20% da renda. Responde "estou bem?" sem conta.</p>
-        </div>
-        <div class="feature reveal">
-          <div class="ico" style="--c:var(--c-ambar)"><span class="ms" aria-hidden="true">target</span></div>
-          <h3>Limites que avisam antes</h3>
-          <p>Defina quanto gastar por categoria. A barra muda de cor perto do limite e o Cofrinho avisa quanto ainda dá.</p>
-        </div>
-        <div class="feature reveal">
-          <div class="ico" style="--c:var(--c-lavanda)"><span class="ms" aria-hidden="true">auto_awesome</span></div>
-          <h3>Uma IA que fala sua língua</h3>
-          <p>Nota de saúde financeira, alertas e dicas com ação: "Ajustar orçamento", "Guardar na meta". E respostas curtas no chat.</p>
-        </div>
-        <div class="feature reveal">
-          <div class="ico" style="--c:var(--c-azul)"><span class="ms" aria-hidden="true">storefront</span></div>
-          <h3>Pessoal e empresa (MEI)</h3>
-          <p>Um perfil para você e outro para o CNPJ. O app mostra o faturado, a projeção até dezembro e quanto ainda cabe no teto.</p>
-        </div>
-        <div class="feature reveal">
-          <div class="ico" style="--c:var(--c-ameixa)"><span class="ms" aria-hidden="true">flag</span></div>
-          <h3>Seu ponto de partida</h3>
-          <p>Veja onde você está em relação a quem tem a sua idade, com dados do IBGE em reais. Sem ranking, sem julgamento.</p>
-        </div>
+    </div>
+    <div class="story-body">
+      <div class="chapters">
+        <article class="chapter" data-color="#0c5c4e" style="--bg-chapter:#0c5c4e">
+          <div class="chapter-text"><h3>Lance em 3 toques</h3><p>Valor no teclado do app, categoria sugerida pela descrição e salvar. Errou? Toque em Desfazer.</p></div>
+          <div class="phone"><div class="screen"><img src="img/telas/lancamentos.webp" loading="lazy" width="540" height="1169" alt="Lista de lançamentos do mês agrupada por dia, com Entrou, Saiu e Resultado"></div></div>
+        </article>
+        <article class="chapter" data-color="#0b2b2e" style="--bg-chapter:#0b2b2e">
+          <div class="chapter-text"><h3>O ritmo do mês num olhar</h3><p>Seu gasto acumulado contra o ritmo ideal para guardar 20% da renda. Responde "estou bem?" sem conta.</p></div>
+          <div class="phone"><div class="screen"><img src="img/telas/inicio.webp" loading="lazy" width="540" height="1169" alt="Início do app com saldo, ritmo do mês e alertas"></div></div>
+        </article>
+        <article class="chapter" data-color="#6f430b" style="--bg-chapter:#6f430b">
+          <div class="chapter-text"><h3>Limites que avisam antes</h3><p>Defina quanto gastar por categoria. A barra muda de cor perto do limite e o Cofrinho avisa quanto ainda dá.</p></div>
+          <div class="phone"><div class="screen"><img src="img/telas/planejar.webp" loading="lazy" width="540" height="1169" alt="Orçamentos por categoria com barras de status e quanto ainda resta"></div></div>
+        </article>
+        <article class="chapter" data-color="#46306f" style="--bg-chapter:#46306f">
+          <div class="chapter-text"><h3>Uma IA que fala sua língua</h3><p>Nota de saúde financeira, alertas e dicas com ação: "Ajustar orçamento", "Guardar na meta". E respostas curtas no chat.</p></div>
+          <div class="phone"><div class="screen"><img src="img/telas/ia.webp" loading="lazy" width="540" height="1169" alt="Resumo do mês feito pela IA: nota 78, alerta e dicas"></div></div>
+        </article>
+        <article class="chapter" data-color="#174872" style="--bg-chapter:#174872">
+          <div class="chapter-text"><h3>Pessoal e empresa (MEI)</h3><p>Um perfil para você e outro para o CNPJ. O app mostra o faturado, a projeção até dezembro e quanto ainda cabe no teto.</p></div>
+          <div class="phone"><div class="screen"><img src="img/telas/perfil.webp" loading="lazy" width="540" height="1169" alt="Tela de perfil com a troca entre pessoal e empresa"></div></div>
+        </article>
+        <article class="chapter" data-color="#69294f" style="--bg-chapter:#69294f">
+          <div class="chapter-text"><h3>Seu ponto de partida</h3><p>Veja onde você está em relação a quem tem a sua idade, com dados do IBGE em reais. Sem ranking, sem julgamento.</p></div>
+          <div class="phone"><div class="screen"><img src="img/telas/situacao.webp" loading="lazy" width="540" height="1169" alt="Tela Minha situação, com a comparação de renda por idade"></div></div>
+        </article>
+        <article class="chapter" data-color="#061416" style="--bg-chapter:#061416">
+          <div class="chapter-text"><h3>No claro ou no escuro</h3><p>Do jeito que o seu celular estiver. Confortável à noite.</p></div>
+          <div class="phone"><div class="screen"><img src="img/telas/escuro.webp" loading="lazy" width="540" height="1169" alt="Início no tema escuro"></div></div>
+        </article>
       </div>
-      <ul class="more reveal" aria-label="E também">
+    </div>
+    <div class="marquee">
+      <ul class="more" aria-label="E também">
         <li><span class="ms" aria-hidden="true">credit_card</span>Cartão e fatura</li>
         <li><span class="ms" aria-hidden="true">repeat</span>Fixos e parcelados</li>
         <li><span class="ms" aria-hidden="true">flag</span>Metas de economia</li>
@@ -310,25 +348,9 @@
     </div>
   </section>
 
-  <section class="soft">
-    <div class="wrap center">
-      <div class="kicker reveal">Veja por dentro</div>
-      <h2 class="reveal">Simples de usar, bonito de ver</h2>
-      <p class="sub reveal">No claro ou no escuro, do jeito que o seu celular estiver.</p>
-      <div class="shots">
-        <figure class="shot"><div class="phone"><div class="screen"><img src="img/telas/lancamentos.webp" loading="lazy" width="540" height="1169" alt="Lista de lançamentos do mês agrupada por dia, com Entrou, Saiu e Resultado"></div></div><p>Lançamentos<small>O mês dia a dia</small></p></figure>
-        <figure class="shot"><div class="phone"><div class="screen"><img src="img/telas/ia.webp" loading="lazy" width="540" height="1169" alt="Resumo do mês feito pela IA: nota 78, frase do Cofrinho, alerta e dicas"></div></div><p>IA<small>Nota, alertas e dicas</small></p></figure>
-        <figure class="shot"><div class="phone"><div class="screen"><img src="img/telas/planejar.webp" loading="lazy" width="540" height="1169" alt="Orçamentos por categoria com barras de status e quanto ainda resta"></div></div><p>Planejar<small>Orçamentos e metas</small></p></figure>
-        <figure class="shot"><div class="phone"><div class="screen"><img src="img/telas/escuro.webp" loading="lazy" width="540" height="1169" alt="Início no tema escuro"></div></div><p>Tema escuro<small>Confortável à noite</small></p></figure>
-        <figure class="shot"><div class="phone"><div class="screen"><img src="img/telas/perfil.webp" loading="lazy" width="540" height="1169" alt="Tela de perfil com a troca entre pessoal e empresa e os ajustes"></div></div><p>Perfil<small>Pessoal e empresa num toque</small></p></figure>
-      </div>
-    </div>
-  </section>
-
   <section>
     <div class="wrap center">
-      <div class="kicker reveal">Comece hoje</div>
-      <h2 class="reveal">Em 2 minutos o mês está organizado</h2>
+      <h2 class="rise">Em 2 minutos o mês está organizado</h2>
       <div class="steps">
         <div class="step reveal"><h3>Crie a conta</h3><p>Só nome, e-mail e senha. Nenhum dado de banco ou cartão.</p></div>
         <div class="step reveal"><h3>Responda 2 perguntas</h3><p>Idade e quanto entra por mês. O Cofrinho guia cada passo, e dá para pular.</p></div>
@@ -341,8 +363,7 @@
     <div class="wrap privacy">
       <img class="pig reveal" src="img/mascot-pensando.png" alt="" width="168" height="168">
       <div class="reveal">
-        <div class="kicker">Privacidade de verdade</div>
-        <h2>Seus dados são seus</h2>
+        <h2 class="rise">Seus dados são seus</h2>
         <p class="sub">O Economizze não se conecta ao seu banco: tudo o que está lá foi você que anotou.</p>
         <ul class="checks">
           <li><span class="ms" aria-hidden="true">check</span>Sem anúncios e sem venda de dados.</li>
@@ -357,8 +378,7 @@
   <section>
     <div class="wrap">
       <div class="center">
-        <div class="kicker">Dúvidas</div>
-        <h2>Perguntas frequentes</h2>
+        <h2 class="rise">Perguntas frequentes</h2>
       </div>
       <div class="faq">
         <details id="como-instalar">
@@ -411,7 +431,7 @@
     <div class="wrap">
       <div class="final">
         <img class="pig" src="img/mascot-acenando.png" alt="" width="132" height="132" style="background:none">
-        <h2>Bora economizar?</h2>
+        <h2 class="rise">Bora economizar?</h2>
         <p class="sub">Baixe o Economizze e veja o seu mês fechar no azul.</p>
         <div class="ctas">
           <a class="btn btn-lima js-download" href="/download/economizze.apk" download>
@@ -435,6 +455,7 @@
       <a href="mailto:williansouza4041@gmail.com">Contato</a>
     </nav>
   </div>
+  <p class="giant foot" aria-hidden="true">economizze</p>
 </footer>
 
 <script src="js/landing.js"></script>
