@@ -41,7 +41,7 @@ if ('IntersectionObserver' in window) {
 const story = document.querySelector('.story');
 const chapters = [...document.querySelectorAll('.chapter')];
 const wide = matchMedia('(min-width: 901px) and (min-height: 600px)');
-let pin, shots = [], current = -1;
+let pin, pinPhone, shots = [], current = -1;
 
 function show(i) {
   if (i === current) return;
@@ -49,7 +49,8 @@ function show(i) {
   chapters.forEach((c, n) => c.classList.toggle('on', n === i));
   shots.forEach((img, n) => img.classList.toggle('on', n <= i));
   story.querySelector('.story-body').style.backgroundColor = chapters[i].dataset.color;
-  pin.firstElementChild.style.transform = `rotateY(${i % 2 ? 14 : -14}deg) rotateX(4deg)`;
+  if (pinPhone) pinPhone.show(i);
+  else pin.firstElementChild.style.transform = `rotateY(${i % 2 ? 14 : -14}deg) rotateX(4deg)`;
 }
 
 function setup() {
@@ -68,13 +69,49 @@ function setup() {
     });
     story.querySelector('.story-body').append(pin);
     current = -1;
+    upgrade(pin, shots.map(img => img.src), { mode: 'single', yaw: -0.3 }).then(phone => {
+      if (!phone) return;
+      pinPhone = phone;
+      pinPhone.show(current);
+    });
   } else if (!on && pin) {
+    pinPhone?.dispose();
+    pinPhone = null;
     pin.remove();
     pin = null;
     story.querySelector('.story-body').style.backgroundColor = '';
   }
   onScroll();
 }
+
+// Troca a moldura em CSS por um celular 3D (js/phone3d.js, baixado só quando precisa).
+// Sem WebGL, a moldura com a captura continua como está.
+async function upgrade(host, sources, options) {
+  try {
+    const { mountPhones } = await import('./phone3d.js');
+    const canvas = document.createElement('canvas');
+    canvas.className = 'phone3d';
+    canvas.setAttribute('aria-hidden', 'true');
+    host.append(canvas);
+    const phone = await mountPhones(canvas, { sources, ...options });
+    host.classList.add('has-3d');
+    return phone;
+  } catch {
+    host.querySelector('canvas.phone3d')?.remove();
+    return null;
+  }
+}
+
+// Capa e capítulos (no celular, onde não há sequência presa). Só monta o que chega perto da tela.
+const near = 'IntersectionObserver' in window && new IntersectionObserver(entries => entries.forEach(e => {
+  if (!e.isIntersecting) return;
+  near.unobserve(e.target);
+  const host = e.target;
+  upgrade(host, [host.querySelector('img').src], host.classList.contains('mock')
+    ? { yaw: -0.34, pointerTarget: document.querySelector('.hero') }
+    : { yaw: -0.24 });
+}), { rootMargin: '300px' });
+if (near) document.querySelectorAll('.mock, .chapter .phone').forEach(el => near.observe(el));
 
 function onScroll() {
   root.style.setProperty('--scroll', calm ? 0 : Math.min(scrollY, innerHeight));
@@ -97,17 +134,6 @@ addEventListener('scroll', () => {
 }, { passive: true });
 wide.addEventListener('change', setup);
 setup();
-
-// O celular da capa acompanha o mouse.
-const stage = document.querySelector('.stage');
-if (stage && !calm && matchMedia('(pointer: fine)').matches) {
-  const hero = document.querySelector('.hero');
-  hero.addEventListener('pointermove', e => {
-    stage.style.setProperty('--ry', `${-16 + (e.clientX / innerWidth - 0.5) * 30}deg`);
-    stage.style.setProperty('--rx', `${6 - (e.clientY / innerHeight - 0.5) * 16}deg`);
-  });
-  hero.addEventListener('pointerleave', () => { stage.style.removeProperty('--ry'); stage.style.removeProperty('--rx'); });
-}
 
 // Faixa de recursos: a segunda cópia existe só para o laço não ter emenda.
 const marquee = document.querySelector('.marquee');
