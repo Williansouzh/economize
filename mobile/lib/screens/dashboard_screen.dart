@@ -12,6 +12,7 @@ import '../utils/format.dart';
 import '../widgets/common.dart';
 import '../widgets/count_up.dart';
 import '../widgets/month_loader.dart';
+import '../widgets/motion.dart';
 import '../widgets/playful.dart';
 import 'account_sheet.dart';
 import 'analysis_screen.dart';
@@ -49,18 +50,18 @@ class DashboardScreen extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
                 children: [
                   const DetectedBanner(),
-                  _BalanceCard(d),
-                  const _FirstSteps(),
+                  Entrance(order: 0, child: TiltOnTouch(child: _BalanceCard(d))),
+                  const Entrance(order: 1, child: _FirstSteps()),
                   if (business) ...[
                     const SizedBox(height: Space.lg),
-                    const _MeiCeiling(),
+                    const Entrance(order: 2, child: _MeiCeiling()),
                   ] else if (!empty) ...[
                     const SizedBox(height: Space.lg),
-                    PaceCard(d, txs),
+                    Entrance(order: 2, child: PaceCard(d, txs)),
                   ],
                   if (_alertFor(context, d) case final alert?) ...[
                     const SizedBox(height: Space.lg),
-                    alert,
+                    Entrance(order: 3, child: alert),
                   ],
                   if (empty)
                     const EmptyState(
@@ -70,10 +71,10 @@ class DashboardScreen extends StatelessWidget {
                       message: 'Toque em Lançar, no meio da barra de baixo, ou mande o gasto no WhatsApp.',
                     ),
                   const SizedBox(height: Space.section),
-                  _AccountsSection(d.accounts),
+                  Entrance(order: 4, child: _AccountsSection(d.accounts)),
                   if (d.expensesByCategory.isNotEmpty) ...[
                     const SizedBox(height: Space.section),
-                    _CategoriesSection(d),
+                    Entrance(order: 5, child: _CategoriesSection(d)),
                   ],
                   if (!empty) ...[
                     const SizedBox(height: Space.lg),
@@ -253,7 +254,7 @@ class PaceCard extends StatelessWidget {
               height: 92,
               child: Semantics(
                 label: 'Gráfico do gasto acumulado no mês comparado ao ritmo ideal',
-                child: LineChart(
+                child: DrawIn(child: LineChart(
                   duration: const Duration(milliseconds: 450),
                   LineChartData(
                     minX: 1,
@@ -290,7 +291,7 @@ class PaceCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                ),
+                )),
               ),
             ),
             const SizedBox(height: Space.md),
